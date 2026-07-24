@@ -3,116 +3,249 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conecta Feira - Painel Administrativo</title>
+  <title>Conecta Feira - Painel Administrativo (Firebase)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Biblioteca do Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- SDKs do Firebase (Compat v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+  <!-- Módulo de Configuração e Utilitários -->
+  <script src="firebase-config.js"></script>
 </head>
-<body class="bg-stone-100 font-sans p-6">
+<body class="bg-stone-100 font-sans p-4 md:p-8">
 
-  <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md p-8 border border-emerald-100">
-    <h1 class="text-2xl font-bold text-emerald-900 mb-6">Cadastro de Produtor Rural - Itaiópolis</h1>
-
-    <form id="form-produtor" class="space-y-4">
+  <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-6 md:p-8 border border-emerald-100">
+    <div class="flex justify-between items-center mb-6 pb-4 border-b">
       <div>
-        <label class="block text-sm font-semibold text-stone-700">Nome do Produtor / Propriedade:</label>
-        <input type="text" id="nome" required class="w-full p-2 border border-stone-300 rounded mt-1">
+        <h1 class="text-2xl font-bold text-emerald-900">Painel Administrativo - Conecta Feira</h1>
+        <p class="text-xs text-stone-500">Itaiópolis - SC (Banco Relacional Firebase Firestore)</p>
       </div>
+      <a href="index.html" class="text-sm bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-2 rounded font-semibold transition">
+        Ver Vitrine &rarr;
+      </a>
+    </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-semibold text-stone-700">Comunidade / Localidade:</label>
-          <input type="text" id="comunidade" placeholder="Ex: Moema, Saltinho..." required class="w-full p-2 border border-stone-300 rounded mt-1">
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-stone-700">WhatsApp para Contato:</label>
-          <input type="text" id="telefone" placeholder="(47) 99999-9999" required class="w-full p-2 border border-stone-300 rounded mt-1">
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-sm font-semibold text-stone-700">História da Propriedade:</label>
-        <textarea id="historia" rows="3" class="w-full p-2 border border-stone-300 rounded mt-1"></textarea>
-      </div>
-
-      <div>
-        <label class="block text-sm font-semibold text-stone-700">Foto do Produtor ou Propriedade:</label>
-        <input type="file" id="foto-file" accept="image/*" required class="w-full p-2 border border-stone-300 rounded mt-1 bg-stone-50">
-      </div>
-
-      <button type="submit" id="btn-salvar" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg shadow transition">
-        Salvar e Cadastrar no Sistema
+    <!-- Navegação de Abas -->
+    <div class="flex space-x-4 mb-6 border-b border-stone-200">
+      <button id="tab-produtores-btn" onclick="trocarAba('produtores')" class="pb-3 border-b-2 border-emerald-600 text-emerald-800 font-bold px-2">
+        1. Cadastrar Produtor
       </button>
-    </form>
+      <button id="tab-produtos-btn" onclick="trocarAba('produtos')" class="pb-3 border-b-2 border-transparent text-stone-500 font-semibold hover:text-stone-700 px-2">
+        2. Cadastrar Produto (Vincular a Produtor)
+      </button>
+    </div>
 
-    <div id="mensagem" class="mt-4 p-3 hidden rounded text-center font-semibold"></div>
+    <!-- Mensagem de Feedback -->
+    <div id="mensagem" class="mb-6 p-3 hidden rounded text-center font-semibold"></div>
+
+    <!-- Formulário 1: Cadastrar Produtor -->
+    <section id="sec-produtores">
+      <h2 class="text-lg font-bold text-stone-800 mb-4">Novo Produtor Rural</h2>
+      <form id="form-produtor" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">Nome do Produtor / Propriedade:</label>
+          <input type="text" id="nome-produtor" required placeholder="Ex: Sítio Vale Verde" class="w-full p-2 border border-stone-300 rounded mt-1">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-stone-700">Comunidade / Localidade:</label>
+            <input type="text" id="comunidade" placeholder="Ex: Saltinho, Iracema..." required class="w-full p-2 border border-stone-300 rounded mt-1">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-stone-700">WhatsApp para Contato (com DDD):</label>
+            <input type="text" id="telefone" placeholder="(47) 99999-9999" required class="w-full p-2 border border-stone-300 rounded mt-1">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">História da Propriedade:</label>
+          <textarea id="historia" rows="3" placeholder="Conte um pouco sobre a produção e família..." class="w-full p-2 border border-stone-300 rounded mt-1"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">Foto do Produtor ou Propriedade (Opcional):</label>
+          <input type="file" id="foto-produtor-file" accept="image/*" class="w-full p-2 border border-stone-300 rounded mt-1 bg-stone-50">
+        </div>
+
+        <button type="submit" id="btn-salvar-produtor" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg shadow transition">
+          Salvar Produtor no Firebase
+        </button>
+      </form>
+    </section>
+
+    <!-- Formulário 2: Cadastrar Produto Relacionado -->
+    <section id="sec-produtos" class="hidden">
+      <h2 class="text-lg font-bold text-stone-800 mb-4">Novo Produto (Relacionado ao Produtor)</h2>
+      <form id="form-produto" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">Selecione o Produtor Responsável (Relacionamento):</label>
+          <select id="select-produtor" required class="w-full p-2 border border-stone-300 rounded mt-1 bg-stone-50 font-medium">
+            <option value="">Carregando produtores cadastrados...</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">Nome do Produto:</label>
+          <input type="text" id="nome-produto" placeholder="Ex: Mel Silvestre 500g" required class="w-full p-2 border border-stone-300 rounded mt-1">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-stone-700">Preço (R$):</label>
+            <input type="number" step="0.01" id="preco" placeholder="25.00" required class="w-full p-2 border border-stone-300 rounded mt-1">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-stone-700">Unidade de Medida:</label>
+            <input type="text" id="unidade" placeholder="Ex: kg, pote, dúzia..." required class="w-full p-2 border border-stone-300 rounded mt-1">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-stone-700">Categoria:</label>
+            <select id="categoria" class="w-full p-2 border border-stone-300 rounded mt-1">
+              <option value="Hortifrúti">Hortifrúti</option>
+              <option value="Doces e Geléias">Doces e Geléias</option>
+              <option value="Queijos e Laticínios">Queijos e Laticínios</option>
+              <option value="Panificação">Panificação</option>
+              <option value="Artesanato">Artesanato</option>
+              <option value="Geral">Outros</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">Foto do Produto (Opcional):</label>
+          <input type="file" id="foto-produto-file" accept="image/*" class="w-full p-2 border border-stone-300 rounded mt-1 bg-stone-50">
+        </div>
+
+        <button type="submit" id="btn-salvar-produto" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg shadow transition">
+          Salvar Produto & Linkar ao Produtor
+        </button>
+      </form>
+    </section>
+
   </div>
 
   <script>
-    // Substitua pelas suas credenciais do painel do Supabase (Project Settings > API)
-    const SUPABASE_URL = 'https://clvccbiaywszjatrpqgy.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_jLVPkggNwWujAoyAgND6dw_yi8o2YzD';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    function trocarAba(aba) {
+      const secProdutores = document.getElementById('sec-produtores');
+      const secProdutos = document.getElementById('sec-produtos');
+      const tabProdutoresBtn = document.getElementById('tab-produtores-btn');
+      const tabProdutosBtn = document.getElementById('tab-produtos-btn');
 
-    const form = document.getElementById('form-produtor');
-    const mensagem = document.getElementById('mensagem');
+      if (aba === 'produtores') {
+        secProdutores.classList.remove('hidden');
+        secProdutos.classList.add('hidden');
+        tabProdutoresBtn.className = 'pb-3 border-b-2 border-emerald-600 text-emerald-800 font-bold px-2';
+        tabProdutosBtn.className = 'pb-3 border-b-2 border-transparent text-stone-500 font-semibold hover:text-stone-700 px-2';
+      } else {
+        secProdutores.classList.add('hidden');
+        secProdutos.classList.remove('hidden');
+        tabProdutosBtn.className = 'pb-3 border-b-2 border-emerald-600 text-emerald-800 font-bold px-2';
+        tabProdutoresBtn.className = 'pb-3 border-b-2 border-transparent text-stone-500 font-semibold hover:text-stone-700 px-2';
+        carregarDropdownProdutores();
+      }
+    }
 
-    form.addEventListener('submit', async (e) => {
+    function exibirMensagem(texto, tipo = 'sucesso') {
+      const msg = document.getElementById('mensagem');
+      msg.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+      if (tipo === 'sucesso') {
+        msg.classList.add('bg-green-100', 'text-green-800');
+      } else {
+        msg.classList.add('bg-red-100', 'text-red-800');
+      }
+      msg.innerText = texto;
+    }
+
+    async function carregarDropdownProdutores() {
+      const select = document.getElementById('select-produtor');
+      select.innerHTML = '<option value="">Carregando...</option>';
+
+      try {
+        const produtores = await buscarProdutores();
+        if (produtores.length === 0) {
+          select.innerHTML = '<option value="">Nenhum produtor cadastrado. Cadastre um produtor primeiro.</option>';
+          return;
+        }
+
+        select.innerHTML = '<option value="">-- Selecione o Produtor --</option>';
+        produtores.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.innerText = `${p.nome} (${p.comunidade || 'Sem comunidade'})`;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error(err);
+        select.innerHTML = '<option value="">Erro ao carregar produtores. Verifique as credenciais do Firebase.</option>';
+      }
+    }
+
+    // Evento Submit Produtor
+    document.getElementById('form-produtor').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = document.getElementById('btn-salvar');
-      btn.innerText = 'Enviando foto e salvando...';
+      const btn = document.getElementById('btn-salvar-produtor');
+      btn.innerText = 'Salvando no Firestore...';
       btn.disabled = true;
 
       try {
-        const fileInput = document.getElementById('foto-file');
-        const file = fileInput.files[0];
-        
-        // 1. Upload da Foto para o Bucket Storage
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}.${fileExt}`;
-        
-        const { data: uploadData, error: uploadError } = await supabaseClient
-          .storage
-          .from('fotos-feira')
-          .upload(fileName, file);
+        const fileInput = document.getElementById('foto-produtor-file');
+        const file = fileInput.files.length > 0 ? fileInput.files[0] : null;
 
-        if (uploadError) throw uploadError;
+        const dadosProdutor = {
+          nome: document.getElementById('nome-produtor').value,
+          comunidade: document.getElementById('comunidade').value,
+          telefone: document.getElementById('telefone').value,
+          historia: document.getElementById('historia').value
+        };
 
-        // 2. Pegar a URL Pública da foto enviada
-        const { data: publicUrlData } = supabaseClient
-          .storage
-          .from('fotos-feira')
-          .getPublicUrl(fileName);
-
-        const fotoUrl = publicUrlData.publicUrl;
-
-        // 3. Salvar as informações no Banco de Dados
-        const { error: dbError } = await supabaseClient
-          .from('produtores')
-          .insert([
-            {
-              nome: document.getElementById('nome').value,
-              comunidade: document.getElementById('comunidade').value,
-              telefone: document.getElementById('telefone').value,
-              historia: document.getElementById('historia').value,
-              foto_url: fotoUrl,
-              dias_feira: 'Sábados'
-            }
-          ]);
-
-        if (dbError) throw dbError;
-
-        // Sucesso
-        mensagem.className = 'mt-4 p-3 bg-green-100 text-green-800 rounded text-center block';
-        mensagem.innerText = 'Produtor cadastrado com sucesso no sistema da Feira!';
-        form.reset();
-
+        await cadastrarProdutor(dadosProdutor, file);
+        exibirMensagem('Produtor cadastrado com sucesso!', 'sucesso');
+        document.getElementById('form-produtor').reset();
       } catch (err) {
         console.error(err);
-        mensagem.className = 'mt-4 p-3 bg-red-100 text-red-800 rounded text-center block';
-        mensagem.innerText = 'Erro ao salvar. Verifique a conexão ou os dados.';
+        exibirMensagem('Erro ao cadastrar produtor. Configure as credenciais no firebase-config.js', 'erro');
       } finally {
-        btn.innerText = 'Salvar e Cadastrar no Sistema';
+        btn.innerText = 'Salvar Produtor no Firebase';
+        btn.disabled = false;
+      }
+    });
+
+    // Evento Submit Produto
+    document.getElementById('form-produto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-salvar-produto');
+      btn.innerText = 'Viculando produto ao produtor...';
+      btn.disabled = true;
+
+      try {
+        const produtorId = document.getElementById('select-produtor').value;
+        if (!produtorId) {
+          alert('Por favor, selecione um produtor responsável!');
+          return;
+        }
+
+        const fileInput = document.getElementById('foto-produto-file');
+        const file = fileInput.files.length > 0 ? fileInput.files[0] : null;
+
+        const dadosProduto = {
+          produtor_id: produtorId,
+          nome: document.getElementById('nome-produto').value,
+          preco: document.getElementById('preco').value,
+          unidade: document.getElementById('unidade').value,
+          categoria: document.getElementById('categoria').value
+        };
+
+        await cadastrarProduto(dadosProduto, file);
+        exibirMensagem('Produto cadastrado e vinculado ao produtor com sucesso!', 'sucesso');
+        document.getElementById('form-produto').reset();
+      } catch (err) {
+        console.error(err);
+        exibirMensagem('Erro ao cadastrar produto. Verifique as credenciais no firebase-config.js', 'erro');
+      } finally {
+        btn.innerText = 'Salvar Produto & Linkar ao Produtor';
         btn.disabled = false;
       }
     });
