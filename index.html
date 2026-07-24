@@ -947,5 +947,40 @@
         };
 
     </script>
+
+    <!-- Biblioteca do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+    // 1. Conexão com o Supabase
+    const SUPABASE_URL = 'https://clvccbiaywszjatrpqgy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_jLVPkggNwWujAoyAgND6dw_yi8o2YzD';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // 2. Função para buscar produtores do Banco de Dados
+    async function carregarProdutoresDoBanco() {
+      try {
+        const { data: produtores, error } = await supabaseClient
+          .from('produtores')
+          .select('*')
+          .order('id', { ascending: false }); // Traz os cadastros mais recentes primeiro
+
+        app.renderizarProdutores(produtores);
+
+        // Se houver produtores salvos no banco, exibe na tela
+        if (produtores && produtores.length > 0) {
+          // Nota: Se a função estiver dentro do objeto app, altere para: app.renderizarProdutores(produtores);
+          renderizarProdutores(produtores);
+        }
+      } catch (err) {
+        console.error('Erro ao buscar produtores do Supabase:', err);
+      }
+    }
+
+    // 3. Executa a busca assim que a página carrega
+    document.addEventListener('DOMContentLoaded', () => {
+      carregarProdutoresDoBanco();
+    });
+    </script>
 </body>
 </html>

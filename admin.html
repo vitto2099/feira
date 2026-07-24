@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conecta Feira - Painel Administrativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Biblioteca do Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-stone-100 font-sans p-6">
+
+  <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md p-8 border border-emerald-100">
+    <h1 class="text-2xl font-bold text-emerald-900 mb-6">Cadastro de Produtor Rural - Itaiópolis</h1>
+
+    <form id="form-produtor" class="space-y-4">
+      <div>
+        <label class="block text-sm font-semibold text-stone-700">Nome do Produtor / Propriedade:</label>
+        <input type="text" id="nome" required class="w-full p-2 border border-stone-300 rounded mt-1">
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">Comunidade / Localidade:</label>
+          <input type="text" id="comunidade" placeholder="Ex: Moema, Saltinho..." required class="w-full p-2 border border-stone-300 rounded mt-1">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-stone-700">WhatsApp para Contato:</label>
+          <input type="text" id="telefone" placeholder="(47) 99999-9999" required class="w-full p-2 border border-stone-300 rounded mt-1">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-stone-700">História da Propriedade:</label>
+        <textarea id="historia" rows="3" class="w-full p-2 border border-stone-300 rounded mt-1"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-stone-700">Foto do Produtor ou Propriedade:</label>
+        <input type="file" id="foto-file" accept="image/*" required class="w-full p-2 border border-stone-300 rounded mt-1 bg-stone-50">
+      </div>
+
+      <button type="submit" id="btn-salvar" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg shadow transition">
+        Salvar e Cadastrar no Sistema
+      </button>
+    </form>
+
+    <div id="mensagem" class="mt-4 p-3 hidden rounded text-center font-semibold"></div>
+  </div>
+
+  <script>
+    // Substitua pelas suas credenciais do painel do Supabase (Project Settings > API)
+    const SUPABASE_URL = 'https://clvccbiaywszjatrpqgy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_jLVPkggNwWujAoyAgND6dw_yi8o2YzD';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const form = document.getElementById('form-produtor');
+    const mensagem = document.getElementById('mensagem');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-salvar');
+      btn.innerText = 'Enviando foto e salvando...';
+      btn.disabled = true;
+
+      try {
+        const fileInput = document.getElementById('foto-file');
+        const file = fileInput.files[0];
+        
+        // 1. Upload da Foto para o Bucket Storage
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+        
+        const { data: uploadData, error: uploadError } = await supabaseClient
+          .storage
+          .from('fotos-feira')
+          .upload(fileName, file);
+
+        if (uploadError) throw uploadError;
+
+        // 2. Pegar a URL Pública da foto enviada
+        const { data: publicUrlData } = supabaseClient
+          .storage
+          .from('fotos-feira')
+          .getPublicUrl(fileName);
+
+        const fotoUrl = publicUrlData.publicUrl;
+
+        // 3. Salvar as informações no Banco de Dados
+        const { error: dbError } = await supabaseClient
+          .from('produtores')
+          .insert([
+            {
+              nome: document.getElementById('nome').value,
+              comunidade: document.getElementById('comunidade').value,
+              telefone: document.getElementById('telefone').value,
+              historia: document.getElementById('historia').value,
+              foto_url: fotoUrl,
+              dias_feira: 'Sábados'
+            }
+          ]);
+
+        if (dbError) throw dbError;
+
+        // Sucesso
+        mensagem.className = 'mt-4 p-3 bg-green-100 text-green-800 rounded text-center block';
+        mensagem.innerText = 'Produtor cadastrado com sucesso no sistema da Feira!';
+        form.reset();
+
+      } catch (err) {
+        console.error(err);
+        mensagem.className = 'mt-4 p-3 bg-red-100 text-red-800 rounded text-center block';
+        mensagem.innerText = 'Erro ao salvar. Verifique a conexão ou os dados.';
+      } finally {
+        btn.innerText = 'Salvar e Cadastrar no Sistema';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
