@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conecta Feira | Itaiópolis - SC</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS (via CDN para manter no mesmo arquivo conforme restrição) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            green: '#2F5233', // Verde natureza/agricultura
+                            lightGreen: '#94C973',
+                            beige: '#F5F5DC', // Fundo suave
+                            brown: '#8B5A2B', // Marrom terra
+                            white: '#FFFFFF',
+                            text: '#333333'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAFAFA;
+            color: #333333;
+        }
+        
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(28, 216, 50, 0.1);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ocultar barra de rolagem mas permitir rolar */
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .hover-scale {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-scale:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(47, 82, 51, 0.15);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen">
+
+    <header class="glass-nav fixed w-full top-0 z-50 transition-all duration-300 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center cursor-pointer" onclick="app.navigate('home')">
+                    <i class="ph-fill ph-leaf text-brand-green text-3xl mr-2"></i>
+                    <div>
+                        <h1 class="font-serif font-bold text-xl text-brand-green leading-none">Conecta Feira</h1>
+                        <span class="text-xs text-brand-brown font-medium">Itaiópolis - SC</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="app.navigate('home')" class="nav-btn text-gray-600 hover:text-brand-green font-medium transition">Início</button>
+                    <button onclick="app.navigate('producers')" class="nav-btn text-gray-600 hover:text-brand-green font-medium transition">Produtores</button>
+                    <button onclick="app.navigate('products')" class="nav-btn text-gray-600 hover:text-brand-green font-medium transition">Produtos</button>
+                    <button onclick="app.navigate('about')" class="nav-btn text-gray-600 hover:text-brand-green font-medium transition">Sobre a Feira</button>
+                </nav>
+
+                <!-- Admin Button & Mobile Toggle -->
+                <div class="flex items-center space-x-4">
+                    <button onclick="app.navigate('admin-login')" class="hidden md:flex items-center text-sm bg-brand-beige text-brand-green px-4 py-2 rounded-full font-medium hover:bg-brand-green hover:text-white transition">
+                        <i class="ph ph-user mr-2"></i> Área do Produtor
+                    </button>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden text-brand-green text-2xl focus:outline-none">
+                        <i class="ph ph-list"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 shadow-lg absolute w-full">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <button onclick="app.navigate('home'); app.toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-green hover:bg-brand-beige rounded-md">Início</button>
+                <button onclick="app.navigate('producers'); app.toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-green hover:bg-brand-beige rounded-md">Produtores</button>
+                <button onclick="app.navigate('products'); app.toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-green hover:bg-brand-beige rounded-md">Produtos</button>
+                <button onclick="app.navigate('about'); app.toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-green hover:bg-brand-beige rounded-md">Sobre a Feira</button>
+                <button onclick="app.navigate('admin-login'); app.toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-base font-medium text-brand-green bg-brand-beige rounded-md mt-4">Área do Produtor (Admin)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow pt-20">
+        
+        <!-- ================= HOME VIEW ================= -->
+        <section id="view-home" class="view-section active">
+            <!-- Hero Banner -->
+            <div class="relative bg-brand-green text-white overflow-hidden">
+                <div class="absolute inset-0 opacity-20">
+                    <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=1920" alt="Agricultura" class="w-full h-full object-cover">
+                </div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-24 lg:py-32 flex flex-col items-center text-center">
+                    <span class="bg-brand-lightGreen text-brand-green text-sm font-bold px-3 py-1 rounded-full mb-4 inline-block">Feira Municipal de Itaiópolis</span>
+                    <h2 class="text-4xl md:text-5xl lg:text-6xl font-serif font-bold mb-6 drop-shadow-md">Do campo direto para <br> a sua mesa</h2>
+                    <p class="text-lg md:text-xl max-w-2xl text-gray-100 mb-10">Conectando você aos pequenos produtores locais. Produtos frescos, artesanais e cheios de história, fortalecendo a agricultura familiar da nossa região.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="app.navigate('producers')" class="bg-white text-brand-green px-8 py-3 rounded-full font-bold hover:bg-brand-beige transition shadow-lg flex items-center justify-center">
+                            Conheça os Produtores <i class="ph-bold ph-arrow-right ml-2"></i>
+                        </button>
+                        <button onclick="app.navigate('products')" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-brand-green transition flex items-center justify-center">
+                            Ver Produtos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-serif font-bold text-brand-green mb-2">O que você encontra na feira</h3>
+                    <p class="text-gray-500">Explore a diversidade da nossa produção local</p>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="home-categories">
+                    <!-- Gerado via JS -->
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="bg-brand-beige py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between">
+                    <div class="md:w-1/2 mb-8 md:mb-0">
+                        <h3 class="text-3xl font-serif font-bold text-brand-green mb-4">Apoie a Inclusão Digital</h3>
+                        <p class="text-gray-700 text-lg mb-6">Esta plataforma é um projeto de extensão universitária para ajudar produtores rurais a digitalizarem seus negócios. Ao comprar deles, você apoia a economia local e o desenvolvimento tecnológico.</p>
+                        <button onclick="app.navigate('about')" class="text-brand-brown font-bold flex items-center hover:text-brand-green transition">
+                            Saiba mais sobre o projeto <i class="ph ph-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div class="md:w-5/12">
+                        <img src="https://images.unsplash.com/photo-1595856149861-6d9d15024b8f?auto=format&fit=crop&q=80&w=800" alt="Produtor Rural" class="rounded-2xl shadow-xl">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PRODUCERS VIEW ================= -->
+        <section id="view-producers" class="view-section py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                    <div>
+                        <h2 class="text-3xl font-serif font-bold text-brand-green">Nossos Produtores</h2>
+                        <p class="text-gray-500 mt-1">Famílias que cultivam com amor e dedicação.</p>
+                    </div>
+                    
+                    <!-- Search Bar -->
+                    <div class="relative w-full md:w-96">
+                        <input type="text" id="search-producers" placeholder="Buscar por produtor, comunidade ou produto..." 
+                               class="w-full pl-10 pr-4 py-3 rounded-full border border-gray-200 focus:outline-none focus:border-brand-green focus:ring-1 focus:ring-brand-green shadow-sm text-sm">
+                        <i class="ph ph-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
+                    </div>
+                </div>
+
+                <!-- Filter Tags -->
+                <div class="flex overflow-x-auto hide-scroll gap-2 mb-8 pb-2" id="producer-filters">
+                    <button class="filter-btn active bg-brand-green text-white px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap" data-filter="all">Todos</button>
+                    <!-- Categorias injetadas via JS -->
+                </div>
+
+                <!-- Producers Grid -->
+                <div id="producers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Gerado via JS -->
+                </div>
+                
+                <!-- No Results -->
+                <div id="producers-no-results" class="hidden text-center py-12">
+                    <i class="ph ph-smiley-sad text-4xl text-gray-300 mb-3"></i>
+                    <h3 class="text-lg font-medium text-gray-700">Nenhum produtor encontrado.</h3>
+                    <p class="text-gray-500">Tente buscar por outros termos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PRODUCER PROFILE VIEW ================= -->
+        <section id="view-profile" class="view-section bg-white pb-16">
+            <!-- Capa e Info Principal -->
+            <div id="profile-header-img" class="h-64 md:h-80 w-full bg-cover bg-center relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <button onclick="app.navigate('producers')" class="absolute top-6 left-6 bg-white/20 backdrop-blur-md text-white p-2 rounded-full hover:bg-white hover:text-brand-green transition">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 relative z-10">
+                <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 flex flex-col md:flex-row gap-8">
+                    <!-- Foto Redonda -->
+                    <div class="flex-shrink-0 flex flex-col items-center">
+                        <img id="profile-avatar" src="" alt="Produtor" class="w-32 h-32 md:w-48 md:h-48 rounded-full border-4 border-white shadow-md object-cover -mt-16 md:-mt-24 mb-4">
+                        
+                        <!-- QRCode Simulado -->
+                        <div class="mt-4 p-3 border border-gray-100 rounded-xl bg-gray-50 flex flex-col items-center">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://conectafeira.itaiopolis.sc.gov.br" alt="QR Code" class="w-20 h-20 opacity-80 mix-blend-multiply">
+                            <span class="text-[10px] text-gray-500 mt-2 uppercase font-bold tracking-wider">Escanear Perfil</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Dados -->
+                    <div class="flex-grow">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                            <div>
+                                <h2 id="profile-name" class="text-3xl font-serif font-bold text-brand-green">Nome do Produtor</h2>
+                                <p id="profile-community" class="text-brand-brown font-medium flex items-center mt-1">
+                                    <i class="ph-fill ph-map-pin mr-1"></i> Comunidade
+                                </p>
+                            </div>
+                            <!-- Botões de Contato -->
+                            <div class="flex flex-wrap gap-2">
+                                <a id="profile-whatsapp" href="#" target="_blank" class="bg-green-500 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-green-600 transition flex items-center">
+                                    <i class="ph-fill ph-whatsapp-logo mr-2 text-lg"></i> WhatsApp
+                                </a>
+                                <a id="profile-instagram" href="#" target="_blank" class="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 text-white px-4 py-2 rounded-lg font-medium text-sm hover:opacity-90 transition flex items-center">
+                                    <i class="ph-fill ph-instagram-logo mr-2 text-lg"></i> Instagram
+                                </a>
+                                <button onclick="app.shareProfile()" class="bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200 transition">
+                                    <i class="ph ph-share-network text-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Nossa História</h3>
+                            <p id="profile-history" class="text-gray-600 leading-relaxed"></p>
+                        </div>
+                        
+                        <div class="mt-6 flex items-center text-sm text-gray-500 bg-brand-beige/50 p-3 rounded-lg w-fit">
+                            <i class="ph-fill ph-calendar-blank text-brand-green mr-2 text-lg"></i>
+                            <span>Na feira: <strong id="profile-days" class="text-brand-green">Sábados</strong></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Produtos Deste Produtor -->
+                <div class="mt-12">
+                    <h3 class="text-2xl font-serif font-bold text-brand-green mb-6 border-b pb-2">Produtos Comercializados</h3>
+                    <div id="profile-products-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                        <!-- Injetado via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PRODUCTS VIEW ================= -->
+        <section id="view-products" class="view-section py-10 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h2 class="text-3xl font-serif font-bold text-brand-green mb-4">Catálogo de Produtos</h2>
+                    <p class="text-gray-500">Tudo fresco e preparado com carinho. Procure o que deseja e saiba quem produz.</p>
+                    
+                    <div class="mt-6 relative">
+                        <input type="text" id="search-products" placeholder="Ex: Morango, Queijo, Pão..." 
+                               class="w-full pl-12 pr-4 py-4 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-brand-green focus:bg-white shadow-sm text-lg">
+                        <i class="ph ph-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-2xl"></i>
+                    </div>
+                </div>
+
+                <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+                    <!-- Gerado via JS -->
+                </div>
+                
+                <!-- No Results -->
+                <div id="products-no-results" class="hidden text-center py-12">
+                    <i class="ph ph-basket text-4xl text-gray-300 mb-3"></i>
+                    <h3 class="text-lg font-medium text-gray-700">Produto não encontrado.</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ABOUT VIEW ================= -->
+        <section id="view-about" class="view-section py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h2 class="text-3xl font-serif font-bold text-brand-green mb-6">Sobre a Feira Municipal</h2>
+                        <div class="space-y-4 text-gray-600 text-lg leading-relaxed">
+                            <p>A Feira Municipal de Itaiópolis é um espaço de tradição, cultura e sabor. Nosso objetivo é valorizar a agricultura familiar, encurtando a distância entre quem planta e quem consome.</p>
+                            <p>O projeto <strong>Conecta Feira</strong> nasceu como uma iniciativa de Extensão Universitária (Análise e Desenvolvimento de Sistemas), visando promover a inclusão digital dos nossos produtores rurais.</p>
+                            
+                            <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm mt-6">
+                                <h3 class="font-bold text-brand-green mb-4 flex items-center"><i class="ph-fill ph-clock mr-2"></i> Horários e Local</h3>
+                                <ul class="space-y-3 text-sm">
+                                    <li class="flex items-start">
+                                        <i class="ph-fill ph-calendar text-brand-brown mt-1 mr-2"></i>
+                                        <span><strong>Sábados:</strong> das 07h às 12h</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="ph-fill ph-map-pin text-brand-brown mt-1 mr-2"></i>
+                                        <span><strong>Endereço:</strong> Praça Brasil - Centro, Itaiópolis - SC</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contato e Mapa -->
+                    <div class="space-y-6">
+                        <!-- Mapa Placeholder (Imagem) -->
+                        <div class="w-full h-64 bg-gray-200 rounded-2xl overflow-hidden relative group">
+                            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=800" alt="Mapa" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-brand-green/20 group-hover:bg-transparent transition duration-300"></div>
+                            <div class="absolute bottom-4 left-4 bg-white px-3 py-1 text-xs font-bold rounded shadow text-brand-green">Localização Simulada</div>
+                        </div>
+
+                        <!-- Form de Contato -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <h3 class="text-xl font-serif font-bold text-brand-green mb-4">Fale com a Organização</h3>
+                            <form onsubmit="event.preventDefault(); alert('Mensagem enviada com sucesso! (Simulação)');">
+                                <div class="space-y-4">
+                                    <input type="text" placeholder="Seu Nome" required class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-green">
+                                    <input type="email" placeholder="Seu E-mail" required class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-green">
+                                    <textarea placeholder="Sua mensagem..." rows="3" required class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-green"></textarea>
+                                    <button type="submit" class="w-full bg-brand-green text-white font-bold py-3 rounded-lg hover:bg-emerald-800 transition">Enviar Mensagem</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADMIN LOGIN ================= -->
+        <section id="view-admin-login" class="view-section py-20">
+            <div class="max-w-md mx-auto px-4">
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center">
+                    <i class="ph-fill ph-leaf text-brand-green text-5xl mb-4"></i>
+                    <h2 class="text-2xl font-serif font-bold text-brand-green mb-2">Área do Produtor</h2>
+                    <p class="text-gray-500 mb-8 text-sm">Acesse o sistema para gerenciar seus produtos e perfil.</p>
+                    
+                    <form onsubmit="event.preventDefault(); app.simulateLogin();" class="space-y-5 text-left">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">CPF ou E-mail</label>
+                            <input type="text" value="admin" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-green">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                            <input type="password" value="123456" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-green">
+                        </div>
+                        <button type="submit" class="w-full bg-brand-green text-white font-bold py-3 rounded-lg hover:bg-emerald-800 transition mt-4">Entrar no Sistema</button>
+                    </form>
+                    
+                    <p class="mt-6 text-xs text-gray-400">Ambiente de simulação (protótipo). Clique em entrar.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADMIN DASHBOARD ================= -->
+        <section id="view-admin-dashboard" class="view-section bg-gray-50 min-h-screen pb-10">
+            <!-- Admin Topbar -->
+            <div class="bg-brand-green text-white py-4 px-6 shadow-md flex justify-between items-center">
+                <h2 class="font-serif font-bold text-lg"><i class="ph ph-squares-four mr-2"></i> Painel de Gestão</h2>
+                <button onclick="app.navigate('home')" class="text-sm bg-white/20 hover:bg-white hover:text-brand-green px-3 py-1 rounded transition">Sair</button>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-brand-green">
+                        <p class="text-sm text-gray-500 font-medium">Visualizações do Perfil</p>
+                        <h3 class="text-3xl font-bold text-gray-800 mt-1">142</h3>
+                        <p class="text-xs text-green-500 mt-2"><i class="ph ph-trend-up"></i> +12% esta semana</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-brand-brown">
+                        <p class="text-sm text-gray-500 font-medium">Produtos Cadastrados</p>
+                        <h3 class="text-3xl font-bold text-gray-800 mt-1">8</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500">
+                        <p class="text-sm text-gray-500 font-medium">Cliques no WhatsApp</p>
+                        <h3 class="text-3xl font-bold text-gray-800 mt-1">27</h3>
+                    </div>
+                </div>
+
+                <!-- CRUD Mockup -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-800">Meus Produtos</h3>
+                        <button onclick="app.simulateAction('Cadastrar Produto')" class="bg-brand-green text-white px-4 py-2 text-sm rounded hover:bg-emerald-800 transition flex items-center">
+                            <i class="ph ph-plus mr-1"></i> Novo Produto
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-gray-500">
+                            <thead class="bg-gray-50 text-gray-700 uppercase">
+                                <tr>
+                                    <th class="px-6 py-3">Produto</th>
+                                    <th class="px-6 py-3">Categoria</th>
+                                    <th class="px-6 py-3">Status na Feira</th>
+                                    <th class="px-6 py-3 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-medium text-gray-900 flex items-center">
+                                        <img src="https://images.unsplash.com/photo-1596435017409-f1fb5e23630b?auto=format&fit=crop&q=80&w=100" class="w-8 h-8 rounded bg-gray-200 mr-3 object-cover" alt="Morango">
+                                        Morangos Orgânicos
+                                    </td>
+                                    <td class="px-6 py-4">Frutas</td>
+                                    <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Disponível</span></td>
+                                    <td class="px-6 py-4 text-right space-x-2">
+                                        <button onclick="app.simulateAction('Editar')" class="text-blue-600 hover:underline"><i class="ph ph-pencil-simple"></i></button>
+                                        <button onclick="app.simulateAction('Excluir')" class="text-red-600 hover:underline"><i class="ph ph-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-medium text-gray-900 flex items-center">
+                                        <img src="https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&q=80&w=100" class="w-8 h-8 rounded bg-gray-200 mr-3 object-cover" alt="Alface">
+                                        Alface Crespa
+                                    </td>
+                                    <td class="px-6 py-4">Hortaliças</td>
+                                    <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Disponível</span></td>
+                                    <td class="px-6 py-4 text-right space-x-2">
+                                        <button onclick="app.simulateAction('Editar')" class="text-blue-600 hover:underline"><i class="ph ph-pencil-simple"></i></button>
+                                        <button onclick="app.simulateAction('Excluir')" class="text-red-600 hover:underline"><i class="ph ph-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-brand-green text-white pt-12 pb-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-white/20 pb-8">
+                <div>
+                    <h3 class="font-serif font-bold text-2xl mb-4 flex items-center">
+                        <i class="ph-fill ph-leaf mr-2 text-brand-lightGreen"></i> Conecta Feira
+                    </h3>
+                    <p class="text-sm text-gray-300">Aproximando a comunidade de Itaiópolis dos pequenos produtores rurais através da tecnologia.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 uppercase text-sm tracking-wider text-brand-lightGreen">Links Rápidos</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" onclick="app.navigate('home')" class="hover:text-white transition">Início</a></li>
+                        <li><a href="#" onclick="app.navigate('producers')" class="hover:text-white transition">Produtores</a></li>
+                        <li><a href="#" onclick="app.navigate('products')" class="hover:text-white transition">Produtos</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 uppercase text-sm tracking-wider text-brand-lightGreen">Projeto Acadêmico</h4>
+                    <p class="text-sm text-gray-300 mb-2">Atividade Extensionista II – Tecnologia Aplicada à Inclusão Digital</p>
+                    <p class="text-sm text-gray-300">Curso: Análise e Desenvolvimento de Sistemas</p>
+                </div>
+            </div>
+            <div class="text-center text-sm text-gray-400 mt-6">
+                &copy; 2026 Conecta Feira Itaiópolis. Projeto Educacional. Nenhuma transação real é realizada.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. DADOS SIMULADOS (JSON / Banco de Dados)
+        // ==========================================
+        const MOCK_DATA = {
+            categories: [
+                { id: 'hortalicas', name: 'Hortaliças', icon: 'ph-plant' },
+                { id: 'frutas', name: 'Frutas', icon: 'ph-apple-logo' },
+                { id: 'geleias', name: 'Geleias e Conservas', icon: 'ph-jar' },
+                { id: 'paes', name: 'Pães Caseiros', icon: 'ph-bread' },
+                { id: 'artesanato', name: 'Artesanato', icon: 'ph-scissors' },
+                { id: 'flores', name: 'Flores', icon: 'ph-flower' },
+                { id: 'queijos', name: 'Queijos e Laticínios', icon: 'ph-cheese' },
+                { id: 'mel', name: 'Mel', icon: 'ph-hexagon' }
+            ],
+            producers: [
+                {
+                    id: 1,
+                    name: "Izabella Monika Tureck",
+                    community: "Bom Jesus",
+                    photo: "imagens/2026_06_23_10_33_55_IMG_1454.JPG",
+                    cover: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&q=80&w=1200",
+                    history: "Costura criativa e cursos de",
+                    phone: "5547999999999",
+                    instagram: "bella.arte.costura",
+                    fair_days: "Sábados de manhã",
+                    categories: ["hortalicas", "frutas"],
+                    products: [
+                        { name: "Motanka", category: "Artesanato", photo: "imagens/2026_06_23_10_33_55_IMG_1454.JPG" },
+                        { name: "Pano de Prato", category: "Artesanato", photo: "imagens/Captura de tela 2026-07-16 131856.png" },
+                        { name: "Costura", category: "Artesanato", photo: "https://images.unsplash.com/photo-1596435017409-f1fb5e23630b?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Bordado", category: "Artesanato", photo: "https://images.unsplash.com/photo-1593925000576-905c12be8f3a?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: "Sítio das Abelhas",
+                    community: "Iracema",
+                    photo: "https://images.unsplash.com/photo-1588636756611-39a5beab5f23?auto=format&fit=crop&q=80&w=400",
+                    cover: "https://images.unsplash.com/photo-1587049352847-4d4b12b1413e?auto=format&fit=crop&q=80&w=1200",
+                    history: "Produção de mel silvestre puro e produtos apícolas de forma sustentável, preservando a flora nativa da região de Iracema.",
+                    phone: "5547988888888",
+                    instagram: "sitiodasabelhas",
+                    fair_days: "Sábados e Eventos Especiais",
+                    categories: ["mel"],
+                    products: [
+                        { name: "Mel Silvestre 500g", category: "Mel", photo: "https://images.unsplash.com/photo-1587049352847-4d4b12b1413e?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Própolis Extrato", category: "Mel", photo: "https://images.unsplash.com/photo-1629851608930-61019be5070a?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Favo de Mel", category: "Mel", photo: "https://images.unsplash.com/photo-1558234850-891d4e4c25ce?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: "Dona Maria Pães",
+                    community: "Centro",
+                    photo: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=400",
+                    cover: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=1200",
+                    history: "Receitas de família que aquecem o coração. Pães assados em forno a lenha, cucas e bolos com sabor de infância.",
+                    phone: "5547977777777",
+                    instagram: "donamariapaes",
+                    fair_days: "Sábados de manhã",
+                    categories: ["paes", "geleias"],
+                    products: [
+                        { name: "Pão de Milho (Forno a Lenha)", category: "Pães Caseiros", photo: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Cuca de Uva", category: "Pães Caseiros", photo: "https://images.unsplash.com/photo-1601000938259-9e92002320b2?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Bolacha Pintada", category: "Pães Caseiros", photo: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Geleia de Morango Caseira", category: "Geleias e Conservas", photo: "https://images.unsplash.com/photo-1559564287-63a1441b8a53?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                {
+                    id: 4,
+                    name: "Sítio São José (Queijos)",
+                    community: "Volta Grande",
+                    photo: "https://images.unsplash.com/photo-1516584288730-80a221f7ed24?auto=format&fit=crop&q=80&w=400",
+                    cover: "https://images.unsplash.com/photo-1603569283847-aa295f0d016a?auto=format&fit=crop&q=80&w=1200",
+                    history: "Produzimos queijos coloniais e ricota com o leite das nossas próprias vacas, alimentadas com pasto fresco todos os dias.",
+                    phone: "5547966666666",
+                    instagram: "sitiosaojose",
+                    fair_days: "Sábados",
+                    categories: ["queijos"],
+                    products: [
+                        { name: "Queijo Colonial Tradicional", category: "Queijos e Laticínios", photo: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Queijo Temperado com Ervas", category: "Queijos e Laticínios", photo: "https://images.unsplash.com/photo-1559561853-08451507cbe7?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Ricota Fresca", category: "Queijos e Laticínios", photo: "https://images.unsplash.com/photo-1596541577457-3199859f518e?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                {
+                    id: 5,
+                    name: "Artesanatos da Vó Cida",
+                    community: "Nova Brasília",
+                    photo: "https://images.unsplash.com/photo-1605333502891-6fa7c2447be0?auto=format&fit=crop&q=80&w=400",
+                    cover: "https://images.unsplash.com/photo-1519782550186-b48981ee6da6?auto=format&fit=crop&q=80&w=1200",
+                    history: "Tricô, crochê e costura criativa feitos à mão. Peças únicas para decorar sua casa ou presentear quem você ama.",
+                    phone: "5547955555555",
+                    instagram: "artesvocida",
+                    fair_days: "Sábados de manhã",
+                    categories: ["artesanato"],
+                    products: [
+                        { name: "Tapete de Crochê (Várias cores)", category: "Artesanato", photo: "https://images.unsplash.com/photo-1622268759392-809228d44c9b?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Pano de Prato Bordado", category: "Artesanato", photo: "https://images.unsplash.com/photo-1608976214154-1ea791d2003c?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Cachecol de Lã", category: "Artesanato", photo: "https://images.unsplash.com/photo-1605333502891-6fa7c2447be0?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                {
+                    id: 6,
+                    name: "Estufa Flores da Serra",
+                    community: "Bom Sucesso",
+                    photo: "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&q=80&w=400",
+                    cover: "https://images.unsplash.com/photo-1460533893735-45cea2212645?auto=format&fit=crop&q=80&w=1200",
+                    history: "Cultivamos suculentas, cactos e flores da estação. Dê vida e alegria para o seu ambiente com nossas plantas.",
+                    phone: "5547944444444",
+                    instagram: "floresdaserra",
+                    fair_days: "Sábados",
+                    categories: ["flores"],
+                    products: [
+                        { name: "Mudas de Suculentas", category: "Flores", photo: "https://images.unsplash.com/photo-1459156212016-c812468e2115?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Orquídeas", category: "Flores", photo: "https://images.unsplash.com/photo-1508933214777-6f81a7bdfd94?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Arranjos Florais", category: "Flores", photo: "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                {
+                    id: 7,
+                    name: "Delícias de Frutas do Zé",
+                    community: "Moema",
+                    photo: "https://images.unsplash.com/photo-1605646197116-3e3a478be3d2?auto=format&fit=crop&q=80&w=400",
+                    cover: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&q=80&w=1200",
+                    history: "Frutas da época frescas e suculentas. Nosso pomar é cuidado com dedicação o ano inteiro.",
+                    phone: "5547933333333",
+                    instagram: "frutasdoze",
+                    fair_days: "Sábados",
+                    categories: ["frutas"],
+                    products: [
+                        { name: "Laranja Umbigo (Dúzia)", category: "Frutas", photo: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Maçã Fuji", category: "Frutas", photo: "https://images.unsplash.com/photo-1560806887-1e4cd0b6fac6?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Pêssego", category: "Frutas", photo: "https://images.unsplash.com/photo-1638202956272-17da8c1efc40?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                {
+                    id: 8,
+                    name: "Sabor Caseiro Conservas",
+                    community: "São Pedro",
+                    photo: "https://images.unsplash.com/photo-1589578228447-e1a4e481c6c8?auto=format&fit=crop&q=80&w=400",
+                    cover: "https://images.unsplash.com/photo-1601614050851-92c7324c43ce?auto=format&fit=crop&q=80&w=1200",
+                    history: "Toda a tradição polonesa e ucraniana engarrafada! Picles, pepinos, chucrute e geleias com receitas originais das nossas avós.",
+                    phone: "5547922222222",
+                    instagram: "saborcaseirosc",
+                    fair_days: "Sábados",
+                    categories: ["geleias"],
+                    products: [
+                        { name: "Pepino em Conserva", category: "Geleias e Conservas", photo: "https://images.unsplash.com/photo-1595180638531-bcbc02fbbcd9?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Geleia de Amora", category: "Geleias e Conservas", photo: "https://images.unsplash.com/photo-1600863819876-0f74577f8846?auto=format&fit=crop&q=80&w=300" },
+                        { name: "Chucrute Artesanal", category: "Geleias e Conservas", photo: "https://images.unsplash.com/photo-1634120921445-5d2bc5b437f1?auto=format&fit=crop&q=80&w=300" }
+                    ]
+                },
+                // Gerando mais alguns rápidos para totalizar ~12
+                { id: 9, name: "Verdes da Terra", community: "Distrito de Itaió", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400", cover: "https://images.unsplash.com/photo-1572808083884-bb5013df45f2?auto=format&fit=crop&q=80&w=1200", history: "Especialistas em temperos verdes e chás variados.", phone: "5547900000001", instagram: "verdesdaterra", fair_days: "Sábados", categories: ["hortalicas"], products: [{name: "Cebolinha e Salsinha", category: "Hortaliças", photo: "https://images.unsplash.com/photo-1626207137233-a3d132b49692?auto=format&fit=crop&q=80&w=300"}, {name: "Hortelã", category: "Hortaliças", photo: "https://images.unsplash.com/photo-1595786637494-b778783e7178?auto=format&fit=crop&q=80&w=300"}] },
+                { id: 10, name: "Biscoitos Coloniais", community: "Ubatã", photo: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&q=80&w=400", cover: "https://images.unsplash.com/photo-1557308536-ee471ef2c390?auto=format&fit=crop&q=80&w=1200", history: "Biscoitos amanteigados e doces tradicionais.", phone: "5547900000002", instagram: "biscoitoscoloniais", fair_days: "Sábados", categories: ["paes"], products: [{name: "Biscoito Amanteigado", category: "Pães Caseiros", photo: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=300"}] },
+                { id: 11, name: "Madeira & Arte", community: "Centro", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400", cover: "https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&q=80&w=1200", history: "Artesanato rústico em madeira de reflorestamento.", phone: "5547900000003", instagram: "madeiraearte", fair_days: "Sábados", categories: ["artesanato"], products: [{name: "Tábua de Frios Rústica", category: "Artesanato", photo: "https://images.unsplash.com/photo-1582294101890-7d3d25df921c?auto=format&fit=crop&q=80&w=300"}] },
+                { id: 12, name: "Apiário Sol Nascente", community: "Lucena", photo: "https://images.unsplash.com/photo-1534308143481-c55f00be8bd7?auto=format&fit=crop&q=80&w=400", cover: "https://images.unsplash.com/photo-1587049352851-8d4e8913478d?auto=format&fit=crop&q=80&w=1200", history: "Mel de eucalipto e laranjeira.", phone: "5547900000004", instagram: "apiariosol", fair_days: "Sábados", categories: ["mel"], products: [{name: "Mel de Eucalipto", category: "Mel", photo: "https://images.unsplash.com/photo-1587049352847-4d4b12b1413e?auto=format&fit=crop&q=80&w=300"}] },
+            ]
+        };
+
+        // Extrair todos os produtos para a aba de produtos globais
+        let ALL_PRODUCTS = [];
+        MOCK_DATA.producers.forEach(producer => {
+            producer.products.forEach(product => {
+                ALL_PRODUCTS.push({
+                    ...product,
+                    producerId: producer.id,
+                    producerName: producer.name
+                });
+            });
+        });
+
+        // ==========================================
+        // 2. LÓGICA DA APLICAÇÃO (View Manager)
+        // ==========================================
+        const app = {
+            currentProducer: null,
+            
+            init() {
+                this.renderHomeCategories();
+                this.renderProducersFilters();
+                this.renderProducers(MOCK_DATA.producers);
+                this.renderProducts(ALL_PRODUCTS);
+                this.setupSearchListeners();
+            },
+
+            navigate(viewId) {
+                // Esconder todas as views
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                // Mostrar a view solicitada
+                document.getElementById(`view-${viewId}`).classList.add('active');
+                // Scroll top
+                window.scrollTo(0, 0);
+            },
+
+            toggleMobileMenu() {
+                const menu = document.getElementById('mobile-menu');
+                menu.classList.toggle('hidden');
+            },
+
+            // Renders
+            renderHomeCategories() {
+                const container = document.getElementById('home-categories');
+                let html = '';
+                MOCK_DATA.categories.forEach(cat => {
+                    html += `
+                        <div onclick="app.navigate('products'); document.getElementById('search-products').value = '${cat.name}'; document.getElementById('search-products').dispatchEvent(new Event('input'));" 
+                             class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 text-center cursor-pointer hover-scale group">
+                            <div class="bg-brand-beige w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4 group-hover:bg-brand-green transition">
+                                <i class="ph ${cat.icon} text-3xl text-brand-green group-hover:text-white transition"></i>
+                            </div>
+                            <h4 class="font-bold text-gray-800">${cat.name}</h4>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            },
+
+            renderProducersFilters() {
+                const container = document.getElementById('producer-filters');
+                MOCK_DATA.categories.forEach(cat => {
+                    const btn = document.createElement('button');
+                    btn.className = 'filter-btn bg-gray-100 text-gray-600 px-4 py-1.5 rounded-full text-sm font-medium hover:bg-gray-200 whitespace-nowrap transition';
+                    btn.dataset.filter = cat.id;
+                    btn.innerText = cat.name;
+                    btn.onclick = (e) => this.filterProducersByCategory(e, cat.id);
+                    container.appendChild(btn);
+                });
+
+                // Add click listener to "Todos"
+                container.querySelector('[data-filter="all"]').onclick = (e) => this.filterProducersByCategory(e, 'all');
+            },
+
+            renderProducers(data) {
+                const container = document.getElementById('producers-grid');
+                const noResults = document.getElementById('producers-no-results');
+                
+                if (data.length === 0) {
+                    container.innerHTML = '';
+                    noResults.classList.remove('hidden');
+                    return;
+                }
+                
+                noResults.classList.add('hidden');
+                let html = '';
+                
+                data.forEach(p => {
+                    let tags = p.categories.map(catId => {
+                        const cat = MOCK_DATA.categories.find(c => c.id === catId);
+                        return cat ? `<span class="bg-brand-beige text-brand-green text-xs px-2 py-1 rounded-md font-medium">${cat.name}</span>` : '';
+                    }).join(' ');
+
+                    html += `
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover-scale flex flex-col h-full">
+                            <div class="h-40 overflow-hidden relative">
+                                <img src="${p.cover}" alt="Capa" class="w-full h-full object-cover">
+                                <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-black/60 to-transparent"></div>
+                                <img src="${p.photo}" alt="${p.name}" class="absolute -bottom-6 left-4 w-16 h-16 rounded-full border-2 border-white object-cover">
+                            </div>
+                            <div class="p-5 pt-8 flex-grow flex flex-col">
+                                <h3 class="font-serif font-bold text-lg text-gray-900 leading-tight">${p.name}</h3>
+                                <p class="text-sm text-brand-brown flex items-center mt-1 mb-3">
+                                    <i class="ph-fill ph-map-pin mr-1"></i> ${p.community}
+                                </p>
+                                <div class="flex flex-wrap gap-1 mb-4">
+                                    ${tags}
+                                </div>
+                                <div class="mt-auto">
+                                    <button onclick="app.openProfile(${p.id})" class="w-full bg-gray-50 hover:bg-brand-green hover:text-white text-brand-green font-medium py-2 rounded-xl border border-gray-100 transition flex justify-center items-center">
+                                        Ver Perfil <i class="ph ph-arrow-right ml-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            },
+
+            renderProducts(data) {
+                const container = document.getElementById('products-grid');
+                const noResults = document.getElementById('products-no-results');
+                
+                if (data.length === 0) {
+                    container.innerHTML = '';
+                    noResults.classList.remove('hidden');
+                    return;
+                }
+                
+                noResults.classList.add('hidden');
+                let html = '';
+                
+                data.forEach(p => {
+                    html += `
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-scale flex flex-col">
+                            <div class="h-32 md:h-40 bg-gray-100 overflow-hidden">
+                                <img src="${p.photo}" alt="${p.name}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-4 flex-grow flex flex-col">
+                                <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1">${p.category}</span>
+                                <h3 class="font-bold text-gray-800 leading-tight mb-2 text-sm md:text-base">${p.name}</h3>
+                                <p class="text-xs text-brand-brown mt-auto flex items-center cursor-pointer hover:underline" onclick="app.openProfile(${p.producerId})">
+                                    <i class="ph-fill ph-user mr-1"></i> ${p.producerName}
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            },
+
+            openProfile(id) {
+                const producer = MOCK_DATA.producers.find(p => p.id === id);
+                if (!producer) return;
+                
+                this.currentProducer = producer;
+
+                // Populate Data
+                document.getElementById('profile-header-img').style.backgroundImage = `url('${producer.cover}')`;
+                document.getElementById('profile-avatar').src = producer.photo;
+                document.getElementById('profile-name').innerText = producer.name;
+                document.getElementById('profile-community').innerHTML = `<i class="ph-fill ph-map-pin mr-1"></i> ${producer.community}`;
+                document.getElementById('profile-history').innerText = producer.history;
+                document.getElementById('profile-days').innerText = producer.fair_days;
+                
+                // Socials
+                document.getElementById('profile-whatsapp').href = `https://wa.me/${producer.phone}`;
+                document.getElementById('profile-instagram').href = `https://instagram.com/${producer.instagram}`;
+
+                // Products of this producer
+                const prodContainer = document.getElementById('profile-products-grid');
+                let html = '';
+                producer.products.forEach(p => {
+                    html += `
+                        <div class="bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-md transition">
+                            <img src="${p.photo}" class="h-24 w-full object-cover">
+                            <div class="p-3">
+                                <h4 class="font-bold text-sm text-gray-800 leading-tight">${p.name}</h4>
+                                <span class="text-xs text-gray-500">${p.category}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                prodContainer.innerHTML = html;
+
+                this.navigate('profile');
+            },
+
+            setupSearchListeners() {
+                // Producers Search
+                document.getElementById('search-producers').addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    const filtered = MOCK_DATA.producers.filter(p => {
+                        const inName = p.name.toLowerCase().includes(term);
+                        const inCommunity = p.community.toLowerCase().includes(term);
+                        const inProducts = p.products.some(prod => prod.name.toLowerCase().includes(term));
+                        return inName || inCommunity || inProducts;
+                    });
+                    
+                    // Reset filters visual state
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('bg-brand-green', 'text-white');
+                        b.classList.add('bg-gray-100', 'text-gray-600');
+                    });
+                    document.querySelector('[data-filter="all"]').classList.add('bg-brand-green', 'text-white');
+                    document.querySelector('[data-filter="all"]').classList.remove('bg-gray-100', 'text-gray-600');
+
+                    this.renderProducers(filtered);
+                });
+
+                // Products Search
+                document.getElementById('search-products').addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    const filtered = ALL_PRODUCTS.filter(p => {
+                        return p.name.toLowerCase().includes(term) || 
+                               p.category.toLowerCase().includes(term) ||
+                               p.producerName.toLowerCase().includes(term);
+                    });
+                    this.renderProducts(filtered);
+                });
+            },
+
+            filterProducersByCategory(e, categoryId) {
+                // UI Toggle
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-brand-green', 'text-white');
+                    b.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                e.target.classList.remove('bg-gray-100', 'text-gray-600');
+                e.target.classList.add('bg-brand-green', 'text-white');
+
+                // Filter logic
+                document.getElementById('search-producers').value = ''; // clear search
+                if (categoryId === 'all') {
+                    this.renderProducers(MOCK_DATA.producers);
+                } else {
+                    const filtered = MOCK_DATA.producers.filter(p => p.categories.includes(categoryId));
+                    this.renderProducers(filtered);
+                }
+            },
+
+            // Extras
+            shareProfile() {
+                if (!this.currentProducer) return;
+                // Simulação de cópia para clipboard
+                const text = `Conheça ${this.currentProducer.name} da Feira Municipal de Itaiópolis! Veja o perfil no Conecta Feira.`;
+                const dummy = document.createElement("textarea");
+                document.body.appendChild(dummy);
+                dummy.value = text;
+                dummy.select();
+                try {
+                    document.execCommand("copy");
+                    alert("Link do perfil copiado para a área de transferência!");
+                } catch(e) {
+                    console.error("Cópia falhou.");
+                }
+                document.body.removeChild(dummy);
+            },
+
+            simulateLogin() {
+                // Simples simulação para o protótipo admin
+                const btn = document.querySelector('button[type="submit"]');
+                const originalText = btn.innerText;
+                btn.innerHTML = '<i class="ph-fill ph-spinner animate-spin"></i> Autenticando...';
+                
+                setTimeout(() => {
+                    this.navigate('admin-dashboard');
+                    btn.innerText = originalText;
+                }, 1000);
+            },
+
+            simulateAction(actionName) {
+                alert(`Ação "${actionName}" simulada no protótipo. No sistema final, isso abriria um modal ou faria uma requisição ao banco de dados.`);
+            }
+        };
+
+        // Mobile Menu Listener
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            app.toggleMobileMenu();
+        });
+
+        // Initialize App on Load
+        window.onload = () => {
+            app.init();
+        };
+
+    </script>
+</body>
+</html>
